@@ -1,8 +1,10 @@
 package com.jopgood.cfwinfo.common.data;
 
+import com.jopgood.cfwinfo.common.compat.CuriosCompat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -12,7 +14,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class TankDataManager {
 
@@ -28,6 +32,7 @@ public class TankDataManager {
             "andesite_jetpack_chestplate",
             "brass_jetpack_chestplate",
             "netherite_jetpack_chestplate",
+            "curios_jetpack",
             "andesite_exoskeleton_chestplate",
             "brass_exoskeleton_chestplate",
             "netherite_exoskeleton_chestplate",
@@ -47,6 +52,7 @@ public class TankDataManager {
             "brass_jetpack_chestplate",
             "copper_jetpack_chestplate",
             "netherite_jetpack_chestplate",
+            "curios_jetpack",
             "brass_exoskeleton_chestplate",
             "copper_exoskeleton_chestplate",
             "netherite_exoskeleton_chestplate",
@@ -156,24 +162,18 @@ public class TankDataManager {
         return customData.copyTag().contains("tagWater") || isKnownCsaItem(itemStack, WATER_CAPABLE_ITEMS);
     }
 
-    public static boolean isHoldingFuelCapableItem(Player player) {
-        ItemStack tool = player.getMainHandItem();
-        return canItemStoreFuel(tool);
+    public static boolean isTank(ItemStack itemStack) {
+        return canItemStoreFuel(itemStack) || canItemStoreWater(itemStack);
     }
 
-    public static boolean isHoldingWaterCapableItem(Player player) {
-        ItemStack tool = player.getMainHandItem();
-        return canItemStoreWater(tool);
-    }
-
-    public static boolean isWearingFuelCapableItem(Player player) {
-        ItemStack chestplate = player.getInventory().getArmor(2);
-        return canItemStoreFuel(chestplate);
-    }
-
-    public static boolean isWearingWaterCapableItem(Player player) {
-        ItemStack chestplate = player.getInventory().getArmor(2);
-        return canItemStoreWater(chestplate);
+    /** The tanks the player is using, in display order: Curios back slot, chest slot, main hand. */
+    public static List<ItemStack> getActiveTanks(Player player) {
+        return Stream.of(
+                        CuriosCompat.findBackItem(player, TankDataManager::isTank),
+                        player.getItemBySlot(EquipmentSlot.CHEST),
+                        player.getMainHandItem())
+                .filter(TankDataManager::isTank)
+                .toList();
     }
 
     /** Displayed fuel level: fluid amount (CS&A 2.1.4+) else {@code tagStock}/{@code tagFuel} NBT. */

@@ -11,19 +11,20 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 /**
  * The "simplified" overlay: tank sprites showing fuel and water levels instead of text.
  *
- * <p>Layout is the same for every position — chest tank left, tool tank right, item icons below,
- * no edge padding. Placement is decided entirely by the resolved anchor (see {@link OverlayAnchor}),
- * which uses the full composite size so corners do not clip. A single layout lets the HUD and the
- * editor preview share one render path.
+ * <p>Layout is the same for every position — one gauge per active tank, left to right in the order
+ * given by {@link TankDataManager#getActiveTanks}, item icons below, no edge padding. Placement is
+ * decided entirely by the resolved anchor (see {@link OverlayAnchor}), which uses the full composite
+ * size so corners do not clip. A single layout lets the HUD and the editor preview share one render
+ * path.
  */
 public class TankSpriteOverlay implements LayeredDraw.Layer {
 
@@ -91,8 +92,6 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
      */
     public void renderCompositeAt(GuiGraphics graphics, int gx, int gy, Player player, int itemZ) {
         float scaleFactor = (float) CommonConfig.getSpriteScaleFactor();
-        ItemStack tankItem = player.getItemBySlot(EquipmentSlot.CHEST);
-        ItemStack toolItem = player.getItemInHand(InteractionHand.MAIN_HAND);
 
         // Set up rendering
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -100,6 +99,8 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
 
         // Apply opacity from config
         float opacity = CommonConfig.getOverlayOpacity() / 100.0f;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, opacity);
 
         // Use pose stack scaling for proper sprite scaling. We position in unscaled units
@@ -109,56 +110,28 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
         int scaledX = (int) (gx / scaleFactor);
         int scaledY = (int) (gy / scaleFactor);
 
-        // Only show a tank for a slot that actually holds one.
-        boolean chestIsTank = TankDataManager.isWearingFuelCapableItem(player) || TankDataManager.isWearingWaterCapableItem(player);
-        boolean toolIsTank = TankDataManager.isHoldingFuelCapableItem(player) || TankDataManager.isHoldingWaterCapableItem(player);
-
-        if (chestIsTank && toolIsTank) {
-            renderDualTankDisplay(graphics, scaledX, scaledY, tankItem, toolItem, itemZ);
-        } else {
-            // render() guarantees at least one tank; show whichever slot has it.
-            ItemStack subject = chestIsTank ? tankItem : toolItem;
-            renderSingleTankDisplay(graphics, scaledX, scaledY, subject, itemZ);
+        List<ItemStack> tanks = displayedTanks(player);
+        for (int i = 0; i < tanks.size(); i++) {
+            renderGauge(graphics, scaledX + i * FRAME_WIDTH, scaledY, tanks.get(i));
+        }
+        // Rendering an item resets the shader colour, so icons come after every gauge to keep the opacity.
+        for (int i = 0; i < tanks.size(); i++) {
+            GuiGameElement.of(tanks.get(i)).at(scaledX + i * FRAME_WIDTH, scaledY + FRAME_HEIGHT, itemZ).render(graphics);
         }
 
         graphics.pose().popPose();
 
-        // Reset shader color
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.disableBlend();
     }
 
-    private void renderDualTankDisplay(GuiGraphics graphics, int scaledX, int scaledY,
-                                      ItemStack tankItem, ItemStack toolItem, int itemZ) {
+    private void renderGauge(GuiGraphics graphics, int scaledX, int scaledY, ItemStack tank) {
         int tankU = 0;
         int tankV = 2 * FRAME_HEIGHT; // tank outline row
-
-        int chestFuelU = frameU(TankDataManager.getFuelFraction(tankItem));
-        int chestWaterU = frameU(TankDataManager.getWaterFraction(tankItem));
-        int toolFuelU = frameU(TankDataManager.getFuelFraction(toolItem));
-        int toolWaterU = frameU(TankDataManager.getWaterFraction(toolItem));
-
-        int tank1X = scaledX;                 // Chest tank (left)
-        int tank2X = scaledX + FRAME_WIDTH;   // Tool tank (right)
-        int itemY = scaledY + FRAME_HEIGHT;   // Items directly below
-
-        renderTankLayers(graphics, tank1X, scaledY, tankU, tankV, chestFuelU, 0, chestWaterU, FRAME_HEIGHT);
-        renderTankLayers(graphics, tank2X, scaledY, tankU, tankV, toolFuelU, 0, toolWaterU, FRAME_HEIGHT);
-
-        GuiGameElement.of(tankItem).at(tank1X, itemY, itemZ).render(graphics);
-        GuiGameElement.of(toolItem).at(tank2X, itemY, itemZ).render(graphics);
-    }
-
-    private void renderSingleTankDisplay(GuiGraphics graphics, int scaledX, int scaledY, ItemStack tankItem, int itemZ) {
-        int tankU = 0;
-        int tankV = 2 * FRAME_HEIGHT; // tank outline row
-        int fuelU = frameU(TankDataManager.getFuelFraction(tankItem));
-        int waterU = frameU(TankDataManager.getWaterFraction(tankItem));
+        int fuelU = frameU(TankDataManager.getFuelFraction(tank));
+        int waterU = frameU(TankDataManager.getWaterFraction(tank));
 
         renderTankLayers(graphics, scaledX, scaledY, tankU, tankV, fuelU, 0, waterU, FRAME_HEIGHT);
-
-        // Item icon directly below the tank. A held non-tank item is intentionally not drawn here.
-        int itemY = scaledY + FRAME_HEIGHT;
-        GuiGameElement.of(tankItem).at(scaledX, itemY, itemZ).render(graphics);
     }
 
     private void renderTankLayers(GuiGraphics graphics, int scaledX, int scaledY,
@@ -186,18 +159,16 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
 
     // ----- Helpers for the overlay editor (bounding box for hit-testing / clamping) -----
 
-    /** True when both a worn tank and a held tank are present (dual layout). */
-    public static boolean isDualLayout(Player player) {
-        boolean chestIsTank = TankDataManager.isWearingFuelCapableItem(player) || TankDataManager.isWearingWaterCapableItem(player);
-        boolean toolIsTank = TankDataManager.isHoldingFuelCapableItem(player) || TankDataManager.isHoldingWaterCapableItem(player);
-        return chestIsTank && toolIsTank;
+    /** The active tanks, or one empty gauge so the editor always has something to position. */
+    private static List<ItemStack> displayedTanks(Player player) {
+        List<ItemStack> tanks = TankDataManager.getActiveTanks(player);
+        return tanks.isEmpty() ? List.of(ItemStack.EMPTY) : tanks;
     }
 
     /** Rendered width of the composite in GUI pixels, given the current scale and layout. */
     public static int compositeWidthPx(Player player) {
         float scaleFactor = (float) CommonConfig.getSpriteScaleFactor();
-        int frames = isDualLayout(player) ? 2 : 1;
-        return (int) (frames * FRAME_WIDTH * scaleFactor);
+        return (int) (displayedTanks(player).size() * FRAME_WIDTH * scaleFactor);
     }
 
     /** Rendered height of the composite (tank + item row) in GUI pixels. */

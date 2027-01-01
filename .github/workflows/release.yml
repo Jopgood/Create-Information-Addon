@@ -82,3 +82,4 @@ jobs:
           dependencies: |
             create(required)
             create-stuff-additions(optional)
+            curios(optional)
