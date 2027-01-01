@@ -63,7 +63,7 @@ Repositories: `maven.createmod.net`, `maven.ithundxr.dev/snapshots`, `cursemaven
 - `client/gui/TankSpriteOverlay.java` — **simplified sprite HUD**, a `LayeredDraw.Layer`.
   Sprite sheet `textures/gui/sprites/tank_sprite_sheet.png`, 18 frames, frame 15×32; row 0
   = fuel, row 1 = water, row 2 = tank outline; `MAX_LEVEL = 1600`. Draws one gauge per active
-  tank (up to three: back, chest, hand) in 4 corner positions + centre default.
+  tank (up to four: back, body, chest, hand) in 4 corner positions + centre default.
 - `client/gui/TankTooltipOverlay.java` — text/tooltip readout overlay.
 - `client/gui/TankGuiHelper.java` — shared GUI helpers; `canDisplayTankInfo()` gates rendering.
 - `client/gui/PositionedTooltipRenderer.java` — tooltip positioning.
