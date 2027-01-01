@@ -110,7 +110,11 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
 
         List<ItemStack> tanks = displayedTanks(player);
         for (int i = 0; i < tanks.size(); i++) {
-            renderTank(graphics, scaledX + i * FRAME_WIDTH, scaledY, tanks.get(i), itemZ);
+            renderGauge(graphics, scaledX + i * FRAME_WIDTH, scaledY, tanks.get(i));
+        }
+        // Rendering an item resets the shader colour, so icons come after every gauge to keep the opacity.
+        for (int i = 0; i < tanks.size(); i++) {
+            GuiGameElement.of(tanks.get(i)).at(scaledX + i * FRAME_WIDTH, scaledY + FRAME_HEIGHT, itemZ).render(graphics);
         }
 
         graphics.pose().popPose();
@@ -119,14 +123,13 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    private void renderTank(GuiGraphics graphics, int scaledX, int scaledY, ItemStack tank, int itemZ) {
+    private void renderGauge(GuiGraphics graphics, int scaledX, int scaledY, ItemStack tank) {
         int tankU = 0;
         int tankV = 2 * FRAME_HEIGHT; // tank outline row
         int fuelU = frameU(TankDataManager.getFuelFraction(tank));
         int waterU = frameU(TankDataManager.getWaterFraction(tank));
 
         renderTankLayers(graphics, scaledX, scaledY, tankU, tankV, fuelU, 0, waterU, FRAME_HEIGHT);
-        GuiGameElement.of(tank).at(scaledX, scaledY + FRAME_HEIGHT, itemZ).render(graphics);
     }
 
     private void renderTankLayers(GuiGraphics graphics, int scaledX, int scaledY,
