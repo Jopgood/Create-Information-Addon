@@ -36,7 +36,7 @@ staying current on 1.21.1 or backporting to 1.20.1 (see Roadmap). Do not attempt
 | Build plugin | ModDevGradle `net.neoforged.moddev` `2.0.107` |
 | Gradle | `8.14.3` (wrapper) |
 | Mappings | Parchment `1.21.1` / `2024.11.17` |
-| Mod id / version | `cfwinfo` / `1.8.0` |
+| Mod id / version | `cfwinfo` / `1.9.2` |
 | Group | `com.jopgood.cfwinfo` |
 | License | MIT (per `LICENSE.txt`) — note `gradle.properties` `mod_license` still has the template default "All Rights Reserved"; reconcile. |
 
@@ -47,9 +47,10 @@ staying current on 1.21.1 or backporting to 1.20.1 (see Roadmap). Do not attempt
 - `flywheel_version = 1.0.6` — API `compileOnly` + `neoforge` `runtimeOnly`
 - `registrate_version = MC1.21-1.3.0+67` — from `maven.ithundxr.dev/snapshots`
 - `jei_version = 19.27.0.340` — `compileOnly` API + `localRuntime` full
-- **Create Stuff 'N Additions** — `curse.maven:create-stuff-additions-466792:6448012` (Curse Maven; bump by replacing the trailing file id)
+- **Create Stuff 'N Additions** — `curse.maven:create-stuff-additions-466792:9968955` (Curse Maven; bump by replacing the trailing file id)
+- `curios_version = 9.5.1+1.21.1` — from Modrinth Maven, `compileOnly` + `localRuntime`; optional for players
 
-Repositories: `maven.createmod.net`, `maven.ithundxr.dev/snapshots`, `cursemaven.com`,
+Repositories: `maven.createmod.net`, `maven.ithundxr.dev/snapshots`, `cursemaven.com`, `api.modrinth.com/maven`,
 `maven.blamejared.com` (JEI), `modmaven.dev` (fallback).
 
 ## Codebase map (`src/main/java/com/jopgood/cfwinfo/`)
@@ -60,8 +61,8 @@ Repositories: `maven.createmod.net`, `maven.ithundxr.dev/snapshots`, `cursemaven
 - `client/KeyBinding.java` — keybind(s).
 - `client/gui/TankSpriteOverlay.java` — **simplified sprite HUD**, a `LayeredDraw.Layer`.
   Sprite sheet `textures/gui/sprites/tank_sprite_sheet.png`, 18 frames, frame 15×32; row 0
-  = fuel, row 1 = water, row 2 = tank outline; `MAX_LEVEL = 1600`. Handles single vs dual
-  (chest + held) tank layouts and 4 corner positions + centre default.
+  = fuel, row 1 = water, row 2 = tank outline; `MAX_LEVEL = 1600`. Draws one gauge per active
+  tank (up to three: back, chest, hand) in 4 corner positions + centre default.
 - `client/gui/TankTooltipOverlay.java` — text/tooltip readout overlay.
 - `client/gui/TankGuiHelper.java` — shared GUI helpers; `canDisplayTankInfo()` gates rendering.
 - `client/gui/PositionedTooltipRenderer.java` — tooltip positioning.
@@ -70,11 +71,14 @@ Repositories: `maven.createmod.net`, `maven.ithundxr.dev/snapshots`, `cursemaven
   TOP_LEFT/TOP_RIGHT/BOTTOM_LEFT/BOTTOM_RIGHT + centre default), `getOverlayOpacity()` (0–100),
   `getSpriteScaleFactor()`.
 - `common/data/TankDataManager.java` — reads tank contents from `ItemStack`s:
-  `getFuelLevel()`, `getWaterLevel()`, `isHoldingFuelCapableItem()`, `isHoldingWaterCapableItem()`.
+  `getFuelLevel()`, `getWaterLevel()`. `getActiveTanks(player)` is the ordered list
+  (back, chest, hand) that both overlays and the editor draw from.
+- `common/compat/CuriosCompat.java` — reads the Curios back slot. Curios is optional, so keep
+  its API types inside this class.
 
 **Overlay render preconditions** (from `TankSpriteOverlay`): renders only when
 `isInfoEnabled() && isSimplifiedEnabled() && TankGuiHelper.canDisplayTankInfo()` (i.e.
-player is wearing a tank). In simplified mode, Create goggles are NOT required. If you edit
+player has a tank in the Curios back slot, chest slot or main hand). In simplified mode, Create goggles are NOT required. If you edit
 overlay code and see nothing in-game, check these three conditions first.
 
 ## Dev environment (macOS / Apple Silicon)

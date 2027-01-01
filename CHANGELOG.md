@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.2] - 2027-01-01
+### Fixed
+- **The Back Jetpack now shows on the HUD** when worn in the Curios back slot or held in the main hand. It was missing from the overlay's item list, and the overlay never looked at Curios slots ([#21](https://github.com/Jopgood/Create-Information-Addon/issues/21)). Curios remains optional.
+
+### Changed
+- **The overlay shows up to three tanks at once**, in the order back, chest, main hand. This applies to the simplified and detailed views and to the overlay editor preview.
+- Bumped the Create: Stuff 'N Additions development dependency to 2.1.5a and added Curios 9.5.1 as an optional one.
+
 ## [1.9.1] - 2026-06-25
 ### Fixed
 - **Jetpacks and the hand drill no longer read as empty** on current Create: Stuff 'N Additions builds. CS&A 2.1.4 moved fuel/water out of item NBT (`tagFuel`/`tagWater`) and into a NeoForge fluid handler (fuel = lava, water = water), so the overlay drew every jetpack, exoskeleton and portable drill as empty regardless of their actual level ([#19](https://github.com/Jopgood/Create-Information-Addon/issues/19)). The overlay now reads the fluid handler directly and scales to each tank's reported capacity, while still falling back to the old NBT for pre-2.1.4 CS&A.

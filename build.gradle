@@ -21,6 +21,7 @@ repositories {
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
     maven { url = "https://maven.ithundxr.dev/snapshots" } // Registrate
     maven { url = "https://cursemaven.com" } // Curse Maven
+    maven { url = "https://api.modrinth.com/maven" } // Modrinth (Curios)
 
     maven {
         // location of the maven that hosts JEI files since January 2023
@@ -147,8 +148,12 @@ dependencies {
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
 
-    // Create Stuff 'N Additions (2.1.4.a — fuel/water moved from NBT to a NeoForge fluid handler)
-    implementation("curse.maven:create-stuff-additions-466792:8294772")
+    // Create Stuff 'N Additions 2.1.5a
+    implementation("curse.maven:create-stuff-additions-466792:9968955")
+
+    // Curios is optional for players: it provides the back slot that holds CS&A's Back Jetpack.
+    compileOnly "maven.modrinth:curios:${curios_version}"
+    localRuntime "maven.modrinth:curios:${curios_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
