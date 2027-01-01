@@ -154,6 +154,9 @@ dependencies {
     // Curios is optional for players: it provides the back slot that holds CS&A's Back Jetpack.
     compileOnly "maven.modrinth:curios:${curios_version}"
     localRuntime "maven.modrinth:curios:${curios_version}"
+
+    // Create SA Curios Jetpacks adds the Curios body slot for CS&A's chest jetpacks. Only used to test that slot.
+    localRuntime "curse.maven:create-stuff-additions-curios-jetpacks-1557303:8373377"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

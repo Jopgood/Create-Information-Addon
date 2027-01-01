@@ -78,6 +78,12 @@ public class TankDataManager {
     /** Infinite creative water tank: it holds no {@code tagStock} and always reads as full. */
     private static final String CREATIVE_FILLING_TANK = "creative_filling_tank";
 
+    /** Curios slot for CS&A's own Back Jetpack. */
+    private static final String CURIOS_BACK_SLOT = "back";
+
+    /** Curios slot that the Create SA Curios Jetpacks addon puts CS&A's chest jetpacks in. */
+    private static final String CURIOS_BODY_SLOT = "body";
+
     /** Capacity of the jetpack/exoskeleton {@code tagFuel}/{@code tagWater} bars. */
     private static final double TAG_LEVEL_CAPACITY = 1600.0;
 
@@ -166,10 +172,11 @@ public class TankDataManager {
         return canItemStoreFuel(itemStack) || canItemStoreWater(itemStack);
     }
 
-    /** The tanks the player is using, in display order: Curios back slot, chest slot, main hand. */
+    /** The tanks the player is using, in display order: Curios back slot, Curios body slot, chest slot, main hand. */
     public static List<ItemStack> getActiveTanks(Player player) {
         return Stream.of(
-                        CuriosCompat.findBackItem(player, TankDataManager::isTank),
+                        CuriosCompat.findItem(player, CURIOS_BACK_SLOT, TankDataManager::isTank),
+                        CuriosCompat.findItem(player, CURIOS_BODY_SLOT, TankDataManager::isTank),
                         player.getItemBySlot(EquipmentSlot.CHEST),
                         player.getMainHandItem())
                 .filter(TankDataManager::isTank)

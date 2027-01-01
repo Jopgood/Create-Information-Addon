@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.3] - 2027-01-01
+### Fixed
+- **Jetpacks worn in the Curios body slot now show on the HUD.** The Create Stuff & Additions Curios Jetpacks addon moves the andesite, brass, copper and netherite jetpacks there, and the overlay only looked at the back slot, chest and main hand. Gauges are ordered back, body, chest, main hand.
+
+### Changed
+- Added the Create Stuff & Additions Curios Jetpacks addon as a development-only dependency, for testing the body slot.
+
 ## [1.9.2] - 2027-01-01
 ### Fixed
 - **The Back Jetpack now shows on the HUD** when worn in the Curios back slot or held in the main hand. It was missing from the overlay's item list, and the overlay never looked at Curios slots ([#21](https://github.com/Jopgood/Create-Information-Addon/issues/21)). Curios remains optional.
