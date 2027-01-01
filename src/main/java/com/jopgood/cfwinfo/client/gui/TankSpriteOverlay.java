@@ -99,6 +99,8 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
 
         // Apply opacity from config
         float opacity = CommonConfig.getOverlayOpacity() / 100.0f;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, opacity);
 
         // Use pose stack scaling for proper sprite scaling. We position in unscaled units
@@ -119,8 +121,8 @@ public class TankSpriteOverlay implements LayeredDraw.Layer {
 
         graphics.pose().popPose();
 
-        // Reset shader color
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.disableBlend();
     }
 
     private void renderGauge(GuiGraphics graphics, int scaledX, int scaledY, ItemStack tank) {

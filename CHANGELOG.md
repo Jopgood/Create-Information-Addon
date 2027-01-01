@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.9.2] - 2027-01-01
 ### Fixed
 - **The Back Jetpack now shows on the HUD** when worn in the Curios back slot or held in the main hand. It was missing from the overlay's item list, and the overlay never looked at Curios slots ([#21](https://github.com/Jopgood/Create-Information-Addon/issues/21)). Curios remains optional.
+- **The simplified overlay now follows the Overlay Opacity setting.** The gauges were always drawn fully solid. At the default of 80% they are now slightly see-through; set it to 100 for solid gauges. Item icons stay solid.
 
 ### Changed
 - **The overlay shows up to three tanks at once**, in the order back, chest, main hand. This applies to the simplified and detailed views and to the overlay editor preview.
